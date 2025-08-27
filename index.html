@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Image Converter — Promotions</title>
+
+  <!-- ====== Styles ====== -->
+  <style>
+    :root {
+      --promo-height-desktop: 110px;
+      --promo-height-mobile: 70px;
+      --overlay-bg: rgba(0,0,0,0.65);
+      --accent: #ff6b00;
+      --text: #fff;
+    }
+
+    html,body{height:100%;margin:0;font-family:Arial,Helvetica,sans-serif;background:#f9f9f9;color:#222;}
+
+    /* Overlay that appears first */
+    #promo-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;               /* JS toggles this */
+      z-index: 99999;
+      background: var(--overlay-bg);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .promo-banner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      box-sizing: border-box;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:6px;
+      color:var(--text);
+      text-decoration:none;
+      font-weight:700;
+    }
+
+    .promo-top {
+      height: var(--promo-height-desktop);
+      background: linear-gradient(90deg,#ff8a00,#ff3d00);
+      margin-bottom: 18px;
+    }
+
+    .promo-bottom {
+      height: var(--promo-height-desktop);
+      background: linear-gradient(90deg,#0057ff,#00c6ff);
+      margin-top: 18px;
+    }
+
+    .promo-center {
+      text-align:center;
+      margin: 8px 0;
+    }
+
+    #promo-continue {
+      background:#ffffff;
+      color:#111;
+      border:0;
+      padding:12px 20px;
+      font-weight:700;
+      border-radius:8px;
+      cursor:pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+
+    .promo-small {
+      color:#eee;
+      font-size:13px;
+      margin-top:8px;
+    }
+
+    /* Page layout (your existing site) */
+    nav { padding:14px 24px; background:#fff; box-shadow: 0 2px 6px rgba(0,0,0,0.04); display:flex; gap:12px; align-items:center; }
+    nav img.logo{ height:36px; margin-right:8px; }
+    .container { max-width:980px; margin:36px auto; padding:0 20px; }
+
+    .converter {
+      margin: 20px auto;
+      padding: 22px;
+      max-width: 520px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+      text-align:center;
+    }
+
+    input, button { margin: 10px 0; padding: 10px; width: 100%; box-sizing:border-box; }
+
+    footer { text-align:center; padding:20px 10px; color:#666; }
+
+    /* Responsive smaller banners */
+    @media (max-width:700px){
+      .promo-top, .promo-bottom { height: var(--promo-height-mobile); }
+      .promo-banner { padding: 0 12px; }
+      .promo-small { font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====== Promotion Overlay (shows first) ====== -->
+  <div id="promo-overlay" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+    <!-- TOP promotion (clickable) -->
+    <!-- Replace the <a> contents with AdSense <ins> code if you have it. -->
+    <a class="promo-banner promo-top" id="promo-top" href="https://example.com/?utm_source=site" target="_blank" rel="noopener noreferrer">
+      Top Promotion — Click to know more
+    </a>
+
+    <!-- Center: Continue button -->
+    <div class="promo-center" style="max-width:720px;">
+      <button id="promo-continue" aria-label="Continue to site">Continue to Converter</button>
+      <div class="promo-small">Promotions will be shown once every 24 hours on this browser</div>
+      <div style="height:8px;"></div>
+      <div style="color:#ddd; font-size:12px;">(You may replace these promo links with real ad units or banner images.)</div>
+    </div>
+
+    <!-- BOTTOM promotion -->
+    <a class="promo-banner promo-bottom" id="promo-bottom" href="https://example.com/?utm_source=site" target="_blank" rel="noopener noreferrer">
+      Bottom Promotion — Visit sponsor
+    </a>
+  </div>
+
+  <!-- ====== Your page nav & content (keeps your converter) ====== -->
+  <nav>
+    <img class="logo" src="" alt="" aria-hidden="true" />
+    <a href="#">Home</a>
+    <a href="#">About</a>
+    <a href="#">Converter</a>
+    <a href="#">Contact</a>
+  </nav>
+
+  <div class="container">
+    <h1 style="text-align:center;margin-top:18px;">Fast & Free Image Converter</h1>
+
+    <div class="converter" id="main-converter" aria-hidden="false">
+      <p>Convert PNG, JPG, JPEG to WebP instantly — No signup required.</p>
+      <input type="file" id="upload" accept="image/*" />
+      <button onclick="convertToWebP()">Convert to WebP</button>
+      <p id="result"></p>
+    </div>
+  </div>
+
+  <footer>© 2025 Image Converter | Built with ❤️ by Shikha</footer>
+
+  <!-- ====== Script: show overlay once per 24 hours (localStorage) ====== -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'promo_shown_at_v1';
+      const DAY_MS = 24 * 60 * 60 * 1000;
+      const overlay = document.getElementById('promo-overlay');
+      const continueBtn = document.getElementById('promo-continue');
+
+      function showOverlay() {
+        overlay.style.display = 'flex';
+        overlay.setAttribute('aria-hidden', 'false');
+        // Save shown time so we don't show again for 24 hours
+        localStorage.setItem(STORAGE_KEY, String(Date.now()));
+        // prevent page scroll while visible
+        document.documentElement.style.overflow = 'hidden';
+      }
+      function hideOverlay() {
+        overlay.style.display = 'none';
+        overlay.setAttribute('aria-hidden', 'true');
+        document.documentElement.style.overflow = ''; // restore scrolling
+      }
+
+      // On load decide to show or not
+      try {
+        const last = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+        if (!last || (Date.now() - last) > DAY_MS) {
+          // show promotions now
+          showOverlay();
+        } else {
+          // don't show overlay; continue to site
+          hideOverlay();
+        }
+      } catch (e) {
+        // If localStorage unavailable, still show overlay
+        showOverlay();
+        console.warn('promo overlay: localStorage error', e);
+      }
+
+      continueBtn.addEventListener('click', hideOverlay);
+      // Allow ESC to close
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && overlay.style.display !== 'none') { hideOverlay(); }
+      });
+
+      // Prevent clicks on overlay from closing accidentally (optional)
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          // click outside banners/center — do nothing or close if you prefer:
+          // hideOverlay();
+        }
+      });
+    })();
+
+
+    /* ====== Simple converter script (keeps basic convert behavior) ====== */
+    function convertToWebP() {
+      const fileInput = document.getElementById("upload");
+      const result = document.getElementById("result");
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        result.textContent = "Please select an image first.";
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+
+      reader.onload = function (e) {
+        const img = new Image();
+        img.src = e.target.result;
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob(
+            (blob) => {
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = "converted.webp";
+              link.textContent = "Download WebP Image";
+              result.innerHTML = "";
+              result.appendChild(link);
+            },
+            "image/webp",
+            0.8
+          );
+        };
+      };
+
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
